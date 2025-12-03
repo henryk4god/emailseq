@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>7-Day Email Sequence Generator</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* CSS Variables and Global Styles */
+        :root {
+            --primary-color: #3b82f6; /* Blue 500 */
+            --primary-dark: #2563eb;  /* Blue 600 */
+            --bg-color: #f9fafb;     /* Gray 50 */
+            --card-bg: #ffffff;
+            --text-color: #1f2937;    /* Gray 800 */
+            --shadow-color: rgba(0, 0, 0, 0.1);
+            --font-stack: 'Poppins', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-stack);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        /* Card Styling */
+        .generator-card {
+            background-color: var(--card-bg);
+            box-shadow: 0 10px 15px -3px var(--shadow-color), 0 4px 6px -4px var(--shadow-color);
+            border-radius: 1rem;
+            max-width: 1000px;
+        }
+
+        /* Input and Button Styling */
+        textarea {
+            border: 1px solid #d1d5db;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            transition: border-color 0.3s;
+            resize: vertical;
+            min-height: 120px;
+        }
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 1px var(--primary-color);
+        }
+
+        .cta-button {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: background-color 0.3s, transform 0.1s;
+        }
+        .cta-button:hover:not(:disabled) {
+            background-color: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+        .cta-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Results Styling */
+        #results-container {
+            white-space: pre-wrap;
+            line-height: 1.6;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 0.75rem;
+            border: 1px solid #e5e7eb;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive adjustments for mobile */
+        @media (max-width: 768px) {
+            .generator-card {
+                padding: 1rem;
+            }
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            .cta-button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="generator-card w-full mx-auto p-6 md:p-10">
+    <h1 class="text-3xl font-bold mb-2 text-center text-gray-900">
+        AI-Powered Email Sequence Generator
+    </h1>
+    <p class="text-center text-gray-500 mb-8">
+        Generate a 7-Day High-Converting Follow-Up Sequence.
+    </p>
+
+    <form id="sequenceForm" class="space-y-6">
+        <!-- Input Group 1: Pain Points -->
+        <div>
+            <label for="pain_points" class="block text-sm font-medium text-gray-700 mb-2">
+                User Pain Points (The struggles your audience is facing, separate by commas)
+            </label>
+            <textarea id="pain_points" name="pain_points" rows="4" required class="w-full"></textarea>
+            <p class="text-xs text-gray-500 mt-1">
+                Example: 'feeling overwhelmed by tasks, struggling with procrastination, lack of clarity on goals, unable to focus'
+            </p>
+        </div>
+
+        <!-- Input Group 2: Product Promise -->
+        <div>
+            <label for="product_promise" class="block text-sm font-medium text-gray-700 mb-2">
+                Product Promise (What your product helps them achieve)
+            </label>
+            <textarea id="product_promise" name="product_promise" rows="3" required class="w-full"></textarea>
+            <p class="text-xs text-gray-500 mt-1">
+                Example: 'a clear, structured system to achieve deep work and double their productivity in 30 days'
+            </p>
+        </div>
+
+        <!-- Action Button -->
+        <div class="pt-4 flex justify-center">
+            <button type="submit" id="submitButton" class="cta-button flex items-center justify-center space-x-2">
+                <span id="buttonText">Get Email Sequence</span>
+                <div id="loadingSpinner" class="spinner hidden"></div>
+            </button>
+        </div>
+    </form>
+
+    <!-- Results Area -->
+    <div id="results-area" class="mt-10 hidden">
+        <h2 class="text-xl font-semibold mb-4 text-gray-700">Generated 7-Day Sequence:</h2>
+        <div id="results-container" class="border border-gray-200 p-6 shadow-inner text-sm md:text-base">
+            <!-- Results will be injected here -->
+        </div>
+    </div>
+    
+    <!-- Message Modal -->
+    <div id="message-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center p-4 z-50">
+        <div class="bg-white p-6 rounded-lg shadow-2xl max-w-sm w-full">
+            <h3 class="text-lg font-semibold mb-3 text-red-600">Error</h3>
+            <p id="modal-message" class="text-gray-700"></p>
+            <div class="mt-4 text-right">
+                <button onclick="document.getElementById('message-modal').classList.add('hidden')" class="px-4 py-2 bg-gray-200 text-gray-800 rounded hover:bg-gray-300 transition">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // IMPORTANT: Replace this placeholder with the actual Web App URL after deploying the Google Apps Script.
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby-y3BS0_ux8QNsr8qmhKpOpzqo-0K798C8ZH5O_kYGX9pl1Ft3w-PqkcUvRwtnMSeV/exec';
+    
+    const form = document.getElementById('sequenceForm');
+    const submitButton = document.getElementById('submitButton');
+    const buttonText = document.getElementById('buttonText');
+    const loadingSpinner = document.getElementById('loadingSpinner');
+    const resultsArea = document.getElementById('results-area');
+    const resultsContainer = document.getElementById('results-container');
+    const messageModal = document.getElementById('message-modal');
+    const modalMessage = document.getElementById('modal-message');
+
+    /**
+     * Shows a non-blocking message modal for errors or warnings.
+     * @param {string} message The message to display.
+     */
+    function showMessage(message) {
+        modalMessage.textContent = message;
+        messageModal.classList.remove('hidden');
+        messageModal.classList.add('flex');
+    }
+
+    /**
+     * Toggles the loading state of the UI.
+     * @param {boolean} isLoading 
+     */
+    function toggleLoading(isLoading) {
+        submitButton.disabled = isLoading;
+        if (isLoading) {
+            buttonText.textContent = 'Generating...';
+            loadingSpinner.classList.remove('hidden');
+            loadingSpinner.classList.add('block');
+            resultsArea.classList.add('hidden'); // Hide previous results while loading
+        } else {
+            buttonText.textContent = 'Get Email Sequence';
+            loadingSpinner.classList.add('hidden');
+            loadingSpinner.classList.remove('block');
+        }
+    }
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        if (SCRIPT_URL === 'YOUR_DEPLOYED_APPS_SCRIPT_URL_HERE') {
+            showMessage("Please update the SCRIPT_URL variable in the JavaScript section of this file with your deployed Google Apps Script Web App URL before trying to submit.");
+            return;
+        }
+
+        toggleLoading(true);
+
+        // Use FormData for simple, CORS-friendly submission to Google Apps Script
+        const formData = new FormData(form);
+
+        try {
+            const response = await fetch(SCRIPT_URL, {
+                method: 'POST',
+                body: formData // Google Apps Script reads this directly via e.parameter
+            });
+
+            if (!response.ok) {
+                // Try to read a potential error message from the response body
+                const errorText = await response.text();
+                throw new Error(`HTTP error! Status: ${response.status}. Message: ${errorText}`);
+            }
+
+            const resultText = await response.text();
+            
+            // Display results
+            resultsContainer.innerHTML = resultText;
+            resultsArea.classList.remove('hidden');
+
+        } catch (error) {
+            console.error('Error fetching email sequence:', error);
+            // Display error to the user via the modal
+            showMessage(`Failed to generate sequence. Please check the Google Apps Script logs for details. Error: ${error.message}`);
+            resultsContainer.innerHTML = ''; // Clear old results
+        } finally {
+            toggleLoading(false);
+        }
+    });
+
+</script>
+
+</body>
+</html>
